@@ -12,20 +12,19 @@ pub fn generator(input: &str) -> Vec<Id> {
 
 /// Given an unsorted list of Ids, group and count them.
 /// Sort the output list by those counts from least to most common.
-fn generate_counts(input: &[Id]) -> Vec<(usize, Id)> {
-  let input = input.iter().sorted().copied().collect_vec();
-  let mut counts: Vec<(usize, Id)> = input.iter().chunk_by(|&i| i).into_iter()
-      .map(|(key, group)| (group.count(), *key)).collect();
+fn generate_counts(input: &[Id]) -> Vec<(usize,Id)> {
+  let mut counts = input.iter().counts().into_iter()
+      .map(|(i, c)| (c, *i)).collect_vec();
   counts.sort_unstable();
   counts
 }
 
 pub fn part1(input: &[Id]) -> Id {
-  generate_counts(input).iter().rev().take(3).map(|(_, key)| *key).product()
+  generate_counts(input).iter().rev().take(3).map(|(_, i)|*i).product()
 }
 
 pub fn part2(input: &[Id]) -> Id {
-  generate_counts(input).iter().take(3).map(|(_, key)| *key).product()
+  generate_counts(input).iter().take(3).map(|(_, i)|*i).product()
 }
 
 #[cfg(test)]
