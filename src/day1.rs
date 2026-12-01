@@ -1,55 +1,32 @@
 use itertools::Itertools;
 
-type Position = i32;
+type Id = u64;
 
-/// Starting position of the dial
-const START: Position = 50;
-
-/// Number of positions on dial.
-const SIZE: Position = 100;
-
-fn parse_int(s: &str) -> Result<Position, String> {
+fn parse_int(s: &str) -> Result<Id, String> {
   s.parse().map_err(|_| format!("Can't parse integer - '{s}'"))
 }
 
-fn parse_line(s: &str) -> Result<Position, String> {
-  let (direct,size) = s.split_at(1);
-  let mut size = parse_int(size)?;
-  if direct == "L" {
-    size = -size;
-  }
-  Ok(size)
+pub fn generator(input: &str) -> Vec<Id> {
+  input.lines().map(parse_int).try_collect().expect("Can't parse input")
 }
 
-pub fn generator(input: &str) -> Vec<Position> {
-  input.lines().map(parse_line).try_collect().expect("Can't parse input")
+fn generate_counts(input: &[Id]) -> Vec<(usize, Id)> {
+  let input = input.iter().sorted().copied().collect_vec();
+  let mut counts: Vec<(usize, Id)> = Vec::new();
+  for (key, chunk) in &input.iter().chunk_by(|&i| i) {
+    counts.push((chunk.count(), *key))
+  }
+  counts.sort_unstable();
+  counts
+}
+pub fn part1(input: &[Id]) -> Id {
+  let counts = generate_counts(input);
+  counts.iter().rev().take(3).map(|(_, key)| *key).product()
 }
 
-pub fn part1(input: &[Position]) -> usize {
-  let mut current = START;
-  let mut result = 0;
-  for turn in input {
-    current = (current + turn).rem_euclid(SIZE);
-    if current == 0 {
-      result += 1;
-    }
-  }
-  result
-}
-
-pub fn part2(input: &[Position]) -> usize {
-  let mut current = START;
-  let mut result = 0;
-  for turn in input {
-    let covered = if *turn < 0 {
-      (-current).rem_euclid(SIZE) - turn
-    } else {
-      current + turn
-    };
-    result += covered / SIZE;
-    current = (current + turn).rem_euclid(SIZE);
-  }
-  result as usize
+pub fn part2(input: &[Id]) -> Id {
+  let counts = generate_counts(input);
+  counts.iter().take(3).map(|(_, key)| *key).product()
 }
 
 #[cfg(test)]
@@ -57,26 +34,37 @@ mod tests {
   use super::{generator, part1, part2};
 
   const INPUT: &str =
-"L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82";
+"57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76";
 
   #[test]
   fn test_part1() {
     let data = generator(INPUT);
-    assert_eq!(3, part1(&data));
+    assert_eq!(186276, part1(&data));
   }
 
   #[test]
   fn test_part2() {
     let data = generator(INPUT);
-    assert_eq!(6, part2(&data));
+    assert_eq!(193050, part2(&data));
   }
 }
