@@ -14,10 +14,8 @@ pub fn generator(input: &str) -> Vec<Id> {
 /// Sort the output list by those counts from least to most common.
 fn generate_counts(input: &[Id]) -> Vec<(usize, Id)> {
   let input = input.iter().sorted().copied().collect_vec();
-  let mut counts: Vec<(usize, Id)> = Vec::new();
-  for (key, chunk) in &input.iter().chunk_by(|&i| i) {
-    counts.push((chunk.count(), *key))
-  }
+  let mut counts: Vec<(usize, Id)> = input.iter().chunk_by(|&i| i).into_iter()
+      .map(|(key, group)| (group.count(), *key)).collect();
   counts.sort_unstable();
   counts
 }
