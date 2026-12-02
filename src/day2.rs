@@ -48,10 +48,8 @@ pub fn part2(input: &[Color]) -> usize {
   let mut distance = 0;
   for next in [Color::Red, Color::Violet, Color::Blue,
     Color::Green, Color::Yellow, Color::Orange] {
-    match counts[next as usize] {
-      0 => {},
-      1 => distance += forward(distance, next),
-      count => distance += forward(distance, next) + (count - 1) * NUM_COLORS,
+    if counts[next as usize] > 0 {
+      distance += forward(distance, next) + (counts[next as usize] - 1) * NUM_COLORS
     }
   }
   distance
