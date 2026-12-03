@@ -1,9 +1,10 @@
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+use strum::EnumCount;
+use strum_macros::{EnumCount as EnumCountMacro};
+
+#[derive(Clone, Copy, Debug, EnumCountMacro, Eq, PartialEq)]
 pub enum Color {
   Red, Orange, Yellow, Green, Blue, Violet,
 }
-
-const NUM_COLORS: usize = 6;
 
 fn parse_color(c: char) -> Result<Color, String> {
   match c {
@@ -23,10 +24,10 @@ pub fn generator(input: &str) -> Vec<Color> {
 }
 
 fn forward(current: usize, command: Color) -> usize {
-  let current_color = current % NUM_COLORS;
+  let current_color = current % Color::COUNT;
   let new_distance = command as usize;
   if current_color >= new_distance {
-    NUM_COLORS + new_distance - current_color
+    Color::COUNT + new_distance - current_color
   } else {
     new_distance - current_color
   }
@@ -41,7 +42,7 @@ pub fn part1(input: &[Color]) -> usize {
 }
 
 pub fn part2(input: &[Color]) -> usize {
-  let mut counts = [0; NUM_COLORS];
+  let mut counts = [0; Color::COUNT];
   for next in input {
     counts[*next as usize] += 1;
   }
@@ -49,7 +50,7 @@ pub fn part2(input: &[Color]) -> usize {
   for next in [Color::Red, Color::Violet, Color::Blue,
                       Color::Green, Color::Yellow, Color::Orange] {
     if counts[next as usize] > 0 {
-      distance += forward(distance, next) + (counts[next as usize] - 1) * NUM_COLORS
+      distance += forward(distance, next) + (counts[next as usize] - 1) * Color::COUNT;
     }
   }
   distance
