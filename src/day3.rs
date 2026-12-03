@@ -51,7 +51,7 @@ pub fn part2(input: &Grid) -> usize {
   for (upper, row) in input.rows.iter().enumerate().rev().skip(1) {
     for top_x in row {
       for (drop, row) in input.rows[upper..].iter().enumerate()
-          .filter(|(d, _)| *d <= *top_x as usize) {
+          .filter(|(d, _)| *d <= *top_x) {
         for right in row.iter().filter(|&r| *r > *top_x ) {
           let left = *top_x - drop;
           let slide = right - top_x;
