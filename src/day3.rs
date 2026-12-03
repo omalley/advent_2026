@@ -48,8 +48,9 @@ pub fn part1(input: &Grid) -> usize {
 
 pub fn part2(input: &Grid) -> usize {
   let mut count = 0;
+  let width = input.grid.num_columns();
   for (upper, row) in input.rows.iter().enumerate().rev().skip(1) {
-    for top_x in row {
+    for top_x in row.iter().filter(|&&x| x < width - 1) {
       for (drop, row) in input.rows[upper..].iter().enumerate()
           .filter(|(d, _)| *d <= *top_x) {
         for right in row.iter().filter(|&r| *r > *top_x ) {
