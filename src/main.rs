@@ -7,6 +7,7 @@ use serde::{Deserialize,Serialize};
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::Path;
+use itertools::Itertools;
 
 #[derive(FromArgs)]
 /** Solution for Advent of Code (https://adventofcode.com/)*/
@@ -14,6 +15,10 @@ struct Args {
   /// the input directory
   #[argh(option, short='i', default="String::from(\"input\")")]
   input: String,
+
+  /// should the output be in TSV?
+  #[argh(switch, short='b')]
+  binary: bool,
 
   /// days to execute (defaults to all)
   #[argh(positional)]
@@ -75,7 +80,12 @@ fn main() {
     }
   }
   // Read the inputs from the given directory
-  println!("{} {}\n", "Reading from".bold(), args.input);
+  if args.binary {
+    println!("problem\t{} generate\t{} part 1\t{} part 2\t{} total",
+             args.input, args.input, args.input, args.input);
+  } else {
+    println!("{} {}\n", "Reading from".bold(), args.input);
+  }
   let inputs = utils::read_inputs(&args.input, NAMES, &day_filter)
       .expect("Can't read input");
 
@@ -84,13 +94,22 @@ fn main() {
         .filter(|(p, _)| day_filter[*p])
         .map(|(p, f)| {
           let result = f(&inputs[p]);
-          println!("{result}");
+          if args.binary {
+            println!("{result:b}");
+          } else {
+            println!("{result}");
+          }
           result})
         .collect::<Vec<utils::DayResult>>();
-  let elapsed = results.iter()
-      .map(|r| r.generate_time + r.part1.0 + r.part2.0)
-      .sum::<time::Duration>();
-  println!("{} {}", "Overall runtime".bold(), format!("({:.2?})", elapsed).dimmed());
+  let elapsed = [results.iter().map(|r| r.generate_time).sum::<time::Duration>(),
+                 results.iter().map(|r| r.part1.0).sum::<time::Duration>(),
+                 results.iter().map(|r| r.part2.0).sum::<time::Duration>(),
+                 results.iter().map(|r| r.total()).sum::<time::Duration>()];
+  if args.binary {
+    println!("total\t{}", elapsed.iter().map(|r| format!("{}", r.as_secs_f64())).join("\t"));
+  } else {
+    println!("{} {}", "Overall runtime".bold(), format!("({:.2?})", elapsed[3]).dimmed());
+  }
 
   let mut old_answers = Answers::read(&args.input);
   old_answers.update(&results);

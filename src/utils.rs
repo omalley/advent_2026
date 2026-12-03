@@ -76,16 +76,29 @@ impl DayResult {
   pub fn get_answers(&self) -> Vec<String> {
     vec![self.part1.1.to_string(), self.part2.1.to_string()]
   }
+
+  pub fn total(&self) -> time::Duration {
+    self.generate_time + self.part1.0 + self.part2.0
+  }
 }
 
 impl fmt::Display for DayResult {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let duration = format!("({:.2?})", self.generate_time + self.part1.0 + self.part2.0);
+        let duration = format!("({:.2?})", self.total());
         writeln!(f, "{} {}", self.pretty_day().bold(), duration.dimmed())?;
         pretty_print(f," · Generator", self.generate_time, None)?;
         pretty_print(f, " · Part 1", self.part1.0, Some(&self.part1.1))?;
         pretty_print(f, " · Part 2", self.part2.0, Some(&self.part2.1))
     }
+}
+
+/// The binary formatting for DayResult is tsv.
+impl fmt::Binary for DayResult {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    write!(f, "{}\t{}\t{}\t{}\t{}", self.day, self.generate_time.as_secs_f64(),
+             self.part1.0.as_secs_f64(), self.part2.0.as_secs_f64(),
+             self.total().as_secs_f64())
+  }
 }
 
 #[macro_export]
