@@ -101,14 +101,14 @@ fn main() {
           }
           result})
         .collect::<Vec<utils::DayResult>>();
-  let elapsed = [results.iter().map(|r| r.generate_time).sum::<time::Duration>(),
-                 results.iter().map(|r| r.part1.0).sum::<time::Duration>(),
-                 results.iter().map(|r| r.part2.0).sum::<time::Duration>(),
-                 results.iter().map(|r| r.total()).sum::<time::Duration>()];
+  let times = results.iter().map(|r| r.get_times()).collect_vec();
+  let elapsed = (0..times[0].len())
+      .map(|i| times.iter().map(|r| r[i]).sum::<time::Duration>())
+      .collect_vec();
   if args.binary {
     println!("total\t{}", elapsed.iter().map(|r| format!("{}", r.as_secs_f64())).join("\t"));
   } else {
-    println!("{} {}", "Overall runtime".bold(), format!("({:.2?})", elapsed[3]).dimmed());
+    println!("{} {}", "Overall runtime".bold(), format!("({:.2?})", elapsed.last().unwrap()).dimmed());
   }
 
   let mut old_answers = Answers::read(&args.input);

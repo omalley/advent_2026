@@ -3,6 +3,7 @@ use std::cmp::min;
 use std::{fmt, fs};
 use std::path::Path;
 use std::time;
+use itertools::Itertools;
 
 /// Format the output of each line of the output.
 /// Includes the category, time, and result.
@@ -77,8 +78,14 @@ impl DayResult {
     vec![self.part1.1.to_string(), self.part2.1.to_string()]
   }
 
+  /// Get the total execution time.
   pub fn total(&self) -> time::Duration {
     self.generate_time + self.part1.0 + self.part2.0
+  }
+
+  /// Get all the execution times for this result.
+  pub fn get_times(&self) -> Vec<time::Duration> {
+    vec![self.generate_time, self.part1.0, self.part2.0, self.total()]
   }
 }
 
@@ -95,9 +102,9 @@ impl fmt::Display for DayResult {
 /// The binary formatting for DayResult is tsv.
 impl fmt::Binary for DayResult {
   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    write!(f, "{}\t{}\t{}\t{}\t{}", self.day, self.generate_time.as_secs_f64(),
-             self.part1.0.as_secs_f64(), self.part2.0.as_secs_f64(),
-             self.total().as_secs_f64())
+    let times = self.get_times().iter()
+        .map(|t| format!("{:<10}", t.as_secs_f64())).join("\t");
+    write!(f, "{}\t{}", self.day, times)
   }
 }
 
