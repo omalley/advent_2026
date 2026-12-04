@@ -46,8 +46,10 @@ pub fn generator(input: &str) -> Vec<Vec<Requirement>> {
 
 fn find_shortest_program<F>(requirements: &[Requirement], position: F) -> usize
      where F: Fn(&Requirement) -> usize {
+  let mut state: Vec<Option<Color>> = Vec::with_capacity(requirements.len());
   'next_len: for len in 1.. {
-    let mut state: Vec<Option<Color>> = vec![None; len];
+    state.iter_mut().for_each(|v| *v = None);
+    state.push(None);
     for req in requirements {
       if let Some(old) = state[position(req) % len] && old != req.color {
         continue 'next_len
