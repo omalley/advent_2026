@@ -1,5 +1,5 @@
 use std::time;
-use omalley_aoc2025::{FUNCS, NAMES, utils};
+use omalley_aoc2026::{FUNCS, NAMES, utils};
 
 use argh::FromArgs;
 use colored::Colorize;
